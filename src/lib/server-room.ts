@@ -2,6 +2,19 @@ import { getSupabaseAdminClient } from "./supabase";
 import { maskEmail } from "./secret-santa";
 import { Participant, PublicParticipant, Room } from "./types";
 
+export function getErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "message" in err &&
+    typeof (err as { message: unknown }).message === "string"
+  ) {
+    return (err as { message: string }).message;
+  }
+  return fallback;
+}
+
 export async function getRoomByCode(code: string): Promise<Room | null> {
   const supabase = getSupabaseAdminClient();
   const normalized = code.trim().toUpperCase();

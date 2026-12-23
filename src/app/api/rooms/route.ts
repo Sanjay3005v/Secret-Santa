@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase";
+import { getErrorMessage } from "@/lib/server-room";
 import {
   generateAdminToken,
   generateRoomCode,
@@ -129,8 +130,8 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Failed to create Secret Santa room";
+    console.error("Create room error:", err);
+    const message = getErrorMessage(err, "Failed to create Secret Santa room");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
