@@ -3,11 +3,12 @@ import crypto from "crypto";
 function getEncryptionKey(): Buffer {
   const secret =
     process.env.ASSIGNMENT_ENCRYPTION_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY;
 
   if (!secret) {
     throw new Error(
-      "Missing ASSIGNMENT_ENCRYPTION_KEY or SUPABASE_SERVICE_ROLE_KEY for assignment encryption."
+      "Missing ASSIGNMENT_ENCRYPTION_KEY or SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY for assignment encryption."
     );
   }
 
