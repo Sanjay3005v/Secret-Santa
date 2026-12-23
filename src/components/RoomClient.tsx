@@ -890,10 +890,10 @@ export function RoomClient({ code }: { code: string }) {
                         </span>
                       </div>
 
-                      {p.gift_preferences && (
-                        <p className="text-xs text-emerald-100/85 break-words">
+                      {p.has_wishlist && (
+                        <p className="text-xs text-emerald-200/75">
                           <Gift className="inline h-3.5 w-3.5 text-red-300 mr-1 -mt-0.5" />
-                          {p.gift_preferences}
+                          Wishlist saved privately (only their Secret Santa sees it)
                         </p>
                       )}
 

@@ -61,7 +61,7 @@ export function toPublicParticipant(
     room_id: p.room_id,
     name: p.name,
     masked_email: maskEmail(p.email),
-    gift_preferences: p.gift_preferences,
+    has_wishlist: Boolean(p.gift_preferences && p.gift_preferences.trim().length > 0),
     avoid_label: avoidLabel,
     is_admin: p.is_admin,
     email_sent: p.email_sent,

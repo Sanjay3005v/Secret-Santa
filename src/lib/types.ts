@@ -31,7 +31,7 @@ export interface PublicParticipant {
   room_id: string;
   name: string;
   masked_email: string;
-  gift_preferences: string;
+  has_wishlist: boolean;
   avoid_label: string;
   is_admin: boolean;
   email_sent: boolean;
