@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎅 North Pole Secret Santa
 
-## Getting Started
+A festive, real-time Secret Santa web app built with **Next.js (App Router)**, **Supabase (Postgres + Realtime)**, and **Gmail SMTP (Nodemailer)** — designed for simultaneous **mobile + laptop** rooms and free hosting on **Vercel**.
 
-First, run the development server:
+## Privacy & Security Guarantees
+
+1. **Zero On-Screen Reveal**: Once the draw completes, neither phones nor laptops ever display who got whom. Matches are sent **strictly via email**.
+2. **Host Privacy**: The room host can set the budget, update room details, remove duplicate participants before the draw, and trigger email resends — **without ever seeing any Secret Santa pairing**.
+3. **Database-Level Isolation**: `assignments` and `room_secrets` have Row-Level Security enabled with **zero** client/Realtime policies; only server-side Next.js API routes using `SUPABASE_SERVICE_ROLE_KEY` can access them.
+
+---
+
+## 1. Set Up Supabase (Free Tier)
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor** in your Supabase dashboard, paste the contents of `supabase/schema.sql`, and click **Run**.
+3. Go to **Project Settings → API** and copy:
+   - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role` key → `SUPABASE_SERVICE_ROLE_KEY`
+
+---
+
+## 2. Set Up Gmail SMTP (Free, Sends to Any Email)
+
+1. Enable **2-Step Verification** on your Google Account.
+2. Go to Google Account → **Security → App passwords** and generate a 16-character App Password for "Mail".
+3. Set:
+   - `GMAIL_USER=your-email@gmail.com`
+   - `GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx` (without spaces)
+
+---
+
+## 3. Run Locally
 
 ```bash
+cp .env.example .env.local
+# Fill in your Supabase and Gmail values in .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run tests:
+```bash
+node --test src/lib/secret-santa.test.ts
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 4. Deploy Free on Vercel
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push this repo to GitHub.
+2. Import the repository in [vercel.com](https://vercel.com).
+3. Add all variables from `.env.example` in **Project Settings → Environment Variables**.
+4. Click **Deploy**.
