@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { getRoomByCode, verifyAdminToken } from "@/lib/server-room";
 import { generateSecretSantaPairings } from "@/lib/secret-santa";
+import { encryptAssignment, hashGiverId } from "@/lib/crypto-assignments";
 import { isMailerConfigured, sendSecretSantaEmail } from "@/lib/mailer";
 import { Participant } from "@/lib/types";
 
@@ -46,8 +47,8 @@ export async function POST(
 
     const assignmentRows = pairings.map((pair) => ({
       room_id: room.id,
-      giver_id: pair.giver_id,
-      receiver_id: pair.receiver_id,
+      giver_hash: hashGiverId(room.id, pair.giver_id),
+      encrypted_payload: encryptAssignment(pair.giver_id, pair.receiver_id),
     }));
 
     const { error: insertError } = await supabase

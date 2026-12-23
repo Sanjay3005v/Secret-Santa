@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { getRoomByCode, verifyAdminToken } from "@/lib/server-room";
+import { decryptAssignment, hashGiverId } from "@/lib/crypto-assignments";
 import { isMailerConfigured, sendSecretSantaEmail } from "@/lib/mailer";
 import { Participant } from "@/lib/types";
 
@@ -57,17 +58,24 @@ export async function POST(
 
     let assignmentQuery = supabase
       .from("assignments")
-      .select("giver_id, receiver_id")
+      .select("encrypted_payload")
       .eq("room_id", room.id);
 
     if (targetParticipantId) {
-      assignmentQuery = assignmentQuery.eq("giver_id", targetParticipantId);
+      assignmentQuery = assignmentQuery.eq(
+        "giver_hash",
+        hashGiverId(room.id, targetParticipantId)
+      );
     }
 
-    const { data: assignments, error: assignError } = await assignmentQuery;
+    const { data: encryptedRows, error: assignError } = await assignmentQuery;
     if (assignError) throw assignError;
 
-    const toSend = (assignments ?? []).filter((a) => {
+    const decryptedPairs = (encryptedRows ?? []).map((row) =>
+      decryptAssignment(row.encrypted_payload as string)
+    );
+
+    const toSend = decryptedPairs.filter((a) => {
       if (targetParticipantId) return true;
       const giver = byId.get(a.giver_id);
       return giver && !giver.email_sent;

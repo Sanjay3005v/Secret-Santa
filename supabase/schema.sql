@@ -38,15 +38,14 @@ create table if not exists public.participants (
   unique (room_id, email)
 );
 
--- 4. Assignments table (STRICTLY SERVER-ONLY: zero client/Realtime access)
+-- 4. Assignments table (STRICTLY SERVER-ONLY + HASHED/ENCRYPTED: unreadable even in Supabase UI)
 create table if not exists public.assignments (
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null references public.rooms(id) on delete cascade,
-  giver_id uuid not null references public.participants(id) on delete cascade,
-  receiver_id uuid not null references public.participants(id) on delete cascade,
+  giver_hash text not null,
+  encrypted_payload text not null,
   created_at timestamptz not null default now(),
-  unique (room_id, giver_id),
-  check (giver_id <> receiver_id)
+  unique (room_id, giver_hash)
 );
 
 -- Indexes for fast lookups

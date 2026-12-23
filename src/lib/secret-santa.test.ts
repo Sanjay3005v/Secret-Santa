@@ -5,6 +5,11 @@ import {
   generateSecretSantaPairings,
   maskEmail,
 } from "./secret-santa.ts";
+import {
+  decryptAssignment,
+  encryptAssignment,
+  hashGiverId,
+} from "./crypto-assignments.ts";
 
 test("generateSecretSantaPairings assigns everyone exactly once with no self-matches", () => {
   const candidates = [
@@ -81,4 +86,25 @@ test("generateRoomCode returns 6-char uppercase code", () => {
   const code = generateRoomCode();
   assert.equal(code.length, 6);
   assert.match(code, /^[A-Z2-9]{6}$/);
+});
+
+test("hashGiverId and encryptAssignment hide IDs and round-trip cleanly", () => {
+  process.env.ASSIGNMENT_ENCRYPTION_KEY = "test-secret-key-for-unit-tests";
+  const hash1 = hashGiverId("room-1", "giver-uuid-123");
+  const hash2 = hashGiverId("room-1", "giver-uuid-123");
+  const hashOther = hashGiverId("room-1", "giver-uuid-456");
+
+  assert.equal(hash1, hash2);
+  assert.notEqual(hash1, hashOther);
+  assert.equal(hash1.length, 64);
+
+  const encrypted = encryptAssignment("giver-uuid-123", "receiver-uuid-999");
+  assert.equal(encrypted.includes("giver-uuid-123"), false);
+  assert.equal(encrypted.includes("receiver-uuid-999"), false);
+
+  const decrypted = decryptAssignment(encrypted);
+  assert.deepEqual(decrypted, {
+    giver_id: "giver-uuid-123",
+    receiver_id: "receiver-uuid-999",
+  });
 });
