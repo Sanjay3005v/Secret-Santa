@@ -120,3 +120,35 @@ export async function PATCH(
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ code: string }> }
+) {
+  try {
+    const { code } = await context.params;
+    const room = await getRoomByCode(code);
+    if (!room) {
+      return NextResponse.json({ error: "Room not found." }, { status: 404 });
+    }
+
+    const adminToken = req.headers.get("x-admin-token");
+    const isAdmin = await verifyAdminToken(room.id, adminToken);
+    if (!isAdmin) {
+      return NextResponse.json(
+        { error: "Only the room host can delete this room." },
+        { status: 403 }
+      );
+    }
+
+    const supabase = getSupabaseAdminClient();
+    const { error } = await supabase.from("rooms").delete().eq("id", room.id);
+    if (error) throw error;
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to delete room";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

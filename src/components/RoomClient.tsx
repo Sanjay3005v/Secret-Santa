@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import confetti from "canvas-confetti";
 import {
@@ -32,6 +33,7 @@ import {
 } from "@/lib/types";
 
 export function RoomClient({ code }: { code: string }) {
+  const router = useRouter();
   const [room, setRoom] = useState<Room | null>(null);
   const [participants, setParticipants] = useState<PublicParticipant[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -64,10 +66,11 @@ export function RoomClient({ code }: { code: string }) {
   const [editNotes, setEditNotes] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
 
-  // Draw / Resend state
+  // Draw / Resend / Delete state
   const [drawing, setDrawing] = useState(false);
   const [drawMessage, setDrawMessage] = useState("");
   const [resendingId, setResendingId] = useState<string | null>(null);
+  const [deletingRoom, setDeletingRoom] = useState(false);
 
   const shareUrl = useMemo(() => {
     if (typeof window === "undefined") return "";
@@ -347,6 +350,38 @@ export function RoomClient({ code }: { code: string }) {
     }
   }
 
+  async function handleDeleteRoom() {
+    if (!adminToken) return;
+    if (
+      !window.confirm(
+        `Permanently delete "${room?.name}" (${code})? All participants and Secret Santa data will be removed.`
+      )
+    ) {
+      return;
+    }
+
+    setDeletingRoom(true);
+    try {
+      const res = await fetch(`/api/rooms/${code}`, {
+        method: "DELETE",
+        headers: { "x-admin-token": adminToken },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Could not delete room.");
+        setDeletingRoom(false);
+        return;
+      }
+
+      localStorage.removeItem(`santa_admin_${code}`);
+      localStorage.removeItem(`santa_joined_${code}`);
+      router.push("/");
+    } catch {
+      alert("Network error while deleting room.");
+      setDeletingRoom(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center text-emerald-100">
@@ -455,6 +490,19 @@ export function RoomClient({ code }: { code: string }) {
             >
               <RefreshCw className="h-4 w-4" />
             </button>
+
+            {isAdmin && (
+              <button
+                type="button"
+                disabled={deletingRoom}
+                onClick={handleDeleteRoom}
+                title="Delete room"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/50 bg-red-950/70 hover:bg-red-900/80 px-3 py-2 text-xs sm:text-sm font-semibold text-red-200 transition cursor-pointer disabled:opacity-50"
+              >
+                <Trash2 className="h-4 w-4" />
+                {deletingRoom ? "Deleting..." : "Delete Room"}
+              </button>
+            )}
           </div>
         </div>
 
